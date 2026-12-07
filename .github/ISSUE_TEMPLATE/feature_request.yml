@@ -1,0 +1,47 @@
+name: Feature request
+description: Suggest an idea for this project
+title: "[feat]: "
+labels:
+  - enhancement
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for suggesting an improvement!
+        **Never include real secrets or tokens in examples** — use obvious dummies.
+  - type: textarea
+    id: problem
+    attributes:
+      label: Problem statement
+      description: What are you trying to do, and what makes it hard today?
+      placeholder: "As a user I want ... because ..."
+    validations:
+      required: true
+  - type: textarea
+    id: proposal
+    attributes:
+      label: Proposed solution
+      description: What you'd like to happen. CLI flags, API changes, docs — be as specific as you like.
+    validations:
+      required: true
+  - type: textarea
+    id: alternatives
+    attributes:
+      label: Alternatives considered
+      description: Any workarounds or other approaches you evaluated.
+    validations:
+      required: false
+  - type: dropdown
+    id: component
+    attributes:
+      label: Area
+      options:
+        - service (app/)
+        - clients
+        - pre-commit hook
+        - webhook receiver
+        - CI examples
+        - documentation
+        - other / not sure
+    validations:
+      required: true

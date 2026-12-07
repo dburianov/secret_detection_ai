@@ -1,0 +1,57 @@
+# CI for the secret_detection_ai repository itself (tests the service and
+# client code). Consumer-facing CI integration examples live in examples/ci/.
+#
+# Action refs are pinned to full commit SHAs per repo convention; when
+# bumping, resolve the new SHA with `git ls-remote` and keep the version
+# as a trailing comment.
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6.3.0
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: app/requirements.txt
+
+      - name: Install app dependencies
+        run: python -m pip install -r app/requirements.txt -r app/requirements-dev.txt
+
+      - name: Run app tests
+        working-directory: app
+        run: python -m pytest tests/ -q
+
+      - name: Python syntax checks
+        run: |
+          python -m py_compile clients/python/secret_scan_client.py examples/webhook/receiver.py
+
+      - name: Bash syntax checks
+        run: |
+          bash -n clients/bash/secret-scan.sh
+          bash -n examples/pre-commit/secret-scan-hook.sh
+
+      - uses: actions/setup-go@40f1582b2485089dde7abd97c1529aa768e1baff # v5.6.0
+        with:
+          go-version-file: clients/golang/go.mod
+
+      - name: Go client checks
+        working-directory: clients/golang
+        run: |
+          go build ./...
+          go vet ./...
+          unformatted=$(gofmt -l .)
+          if [ -n "$unformatted" ]; then
+            echo "gofmt needed:"; echo "$unformatted"; exit 1
+          fi

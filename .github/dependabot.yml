@@ -1,0 +1,32 @@
+# Dependabot configuration.
+#
+# Ecosystems present in this repo:
+#   - pip:      the FastAPI service in app/ (requirements*.txt)
+#   - gomod:    the Go client (stdlib-only, but version directives exist)
+#   - cargo:    the Rust client (reference implementation)
+#   - actions:  the repo's own workflow in .github/workflows/
+#
+# Note: action refs here are pinned to full commit SHAs; dependabot will
+# keep both the SHA and the trailing version comment in sync.
+version: 2
+updates:
+  - package-ecosystem: pip
+    directory: /app
+    schedule:
+      interval: weekly
+    open-pull-requests-limit: 5
+
+  - package-ecosystem: gomod
+    directory: /clients/golang
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: cargo
+    directory: /clients/rust
+    schedule:
+      interval: weekly
+
+  - package-ecosystem: github-actions
+    directory: /
+    schedule:
+      interval: weekly

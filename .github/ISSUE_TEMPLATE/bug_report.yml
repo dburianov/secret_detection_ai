@@ -1,0 +1,61 @@
+name: Bug report
+description: Something is not working as documented
+title: "[bug]: "
+labels:
+  - bug
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thanks for taking the time to report a bug.
+        **Never paste real secrets or tokens into this form** — use obvious
+        dummies (`sk-<REDACTED>` etc.). Mask logs before attaching.
+  - type: textarea
+    id: what-happened
+    attributes:
+      label: What happened?
+      description: A clear description of the bug, and what you expected instead.
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Reproduction steps
+      placeholder: |
+        1. Start the service with config ...
+        2. Run `secret-scan.sh scan ...`
+        3. Observe ...
+    validations:
+      required: true
+  - type: dropdown
+    id: component
+    attributes:
+      label: Affected component
+      options:
+        - service (app/)
+        - bash client
+        - python client
+        - go client
+        - rust client
+        - pre-commit hook
+        - webhook receiver
+        - CI examples
+        - other / not sure
+    validations:
+      required: true
+  - type: input
+    id: versions
+    attributes:
+      label: Versions
+      description: Service version (`GET /health`) and client version (`--version`).
+      placeholder: "service 0.0.1, client 0.0.1"
+    validations:
+      required: true
+  - type: textarea
+    id: logs
+    attributes:
+      label: Logs / output
+      description: Paste output with any secrets already masked.
+      render: text
+    validations:
+      required: false

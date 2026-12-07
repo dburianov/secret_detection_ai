@@ -1,0 +1,13 @@
+# Code owners for secret_detection_ai.
+#
+# Syntax: <path-pattern> @github-username
+# Reference: https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/customizing-your-repository/about-code-owners
+#
+# Default: everything is owned and reviewed by the maintainer.
+
+* @dburianov
+
+# If collaborators join, add narrower rules above the catch-all, e.g.:
+#   /app/                  @some-user
+#   /clients/golang/       @some-user
+#   *.md                   @some-user
