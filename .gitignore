@@ -1,0 +1,10 @@
+# Python bytecode (app/ has its own .gitignore for venv/config artifacts)
+__pycache__/
+*.py[cod]
+
+# Built client binaries (build instructions in clients/README.md)
+/secret-scan
+clients/golang/secret-scan
+clients/rust/target/
+build/
+*.pyc

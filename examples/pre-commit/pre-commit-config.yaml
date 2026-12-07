@@ -1,0 +1,25 @@
+# Example .pre-commit-config.yaml — copy the `repos:` block into the
+# pre-commit config at the root of the project you want to protect.
+#
+# Prerequisites:
+#   1. Vendor the client into the project (e.g. clients/bash/secret-scan.sh)
+#      and adjust `entry` and SECRETSCAN_CLIENT below to the real paths.
+#   2. Make SECRETSCAN_URL / SECRETSCAN_TOKEN available to hooks
+#      (shell profile, direnv, CI environment, ...).
+#   3. pip install pre-commit && pre-commit install
+#
+# Docs: https://pre-commit.com — this hook also works as a classic git
+# hook: copy secret-scan-hook.sh to .git/hooks/pre-commit and chmod +x.
+repos:
+  - repo: local
+    hooks:
+      - id: secret-scan
+        name: AI secret detection (staged files)
+        entry: bash examples/pre-commit/secret-scan-hook.sh
+        language: system
+        pass_filenames: true
+        # No `files:` filter: secrets hide in any file type and the service
+        # skips binaries and oversized files. To limit the hook to common
+        # text files, uncomment:
+        # files: \.(py|sh|ya?ml|json|toml|ini|cfg|env|tf|js|ts|go|rb|php|sql)$
+        verbose: true

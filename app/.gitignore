@@ -1,0 +1,9 @@
+# Real configuration contains secrets — never commit it.
+config.yaml
+
+__pycache__/
+*.pyc
+.venv/
+venv/
+.pytest_cache/
+.secretscan/

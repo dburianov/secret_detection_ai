@@ -1,0 +1,6 @@
+{
+  "recommendations": [
+    "ms-python.python", // the core Python extension
+    "ms-python.black-formatter" // Black Formatter
+  ]
+}

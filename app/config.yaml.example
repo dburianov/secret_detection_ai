@@ -1,0 +1,73 @@
+# AI Secret Detection service configuration.
+# Copy to config.yaml and adjust. Secrets must come from environment
+# variables via ${VAR_NAME} interpolation — never hard-code them here.
+
+server:
+  host: 0.0.0.0
+  port: 8000
+  callback_timeout: 30
+  callback_retries: 3
+  # Local development only; production callback endpoints must be HTTPS.
+  allow_insecure_http_callbacks: true
+  # Interactive API docs: /docs (Swagger UI), /redoc, /openapi.json.
+  # Set to false to hide the API schema from unauthenticated visitors.
+  enable_docs: true
+
+llm:
+  endpoint: "https://litellm.burianov.net/v1/chat/completions"
+  api_key: "${OPENAI_API_KEY}"
+  model: "Qwen3-Coder-Next:latest"
+  timeout: 120
+  temperature: 0
+  max_retries: 3
+
+limits:
+  max_file_size: 200000
+  max_chunk_chars: 30000
+  max_batch_chars: 45000
+
+scanning:
+  # low | medium | high — findings at or above this confidence block a scan.
+  min_confidence: medium
+  excluded_dirs:
+    - .git
+    - node_modules
+    - vendor
+    - .venv
+    - venv
+    - __pycache__
+    - .terraform
+    - dist
+    - build
+    - coverage
+  # Default false-positive path patterns (same semantics as
+  # .ai_security_ignore_files in the GitLab CI scanner).
+  ignore_patterns:
+    - "docs/"
+    - "*.min.js"
+    - "package-lock.json"
+  # Folder-scan targets must live under this directory (path-traversal guard).
+  # Leave unset to disable folder scanning entirely.
+  scan_root: "/tmp/secretscan-roots"
+
+# Custom prompt describing what YOU want the model to focus on.
+# It is appended to the hardened base prompt (anti prompt-injection +
+# JSON output contract) when the system prompt is generated.
+prompt:
+  system: |
+    Pay special attention to credentials embedded in CI/CD configuration,
+    Terraform/IaC variables, Dockerfiles and deployment manifests.
+  user: ""
+
+# API consumers. Each client authenticates with its token via
+# `Authorization: Bearer <token>` or `X-API-Key: <token>`.
+clients:
+  - id: gitlab-ci
+    name: "GitLab CI"
+    token: "${SECRETSCAN_CLIENT_TOKEN}"
+    enabled: true
+    # Used to sign webhook callbacks when the request does not carry its own
+    # callback_secret (X-SecretScan-Signature: sha256=<hmac>).
+    webhook_secret: "${SECRETSCAN_WEBHOOK_SECRET}"
+    # 0 = unlimited.
+    max_files_per_scan: 0

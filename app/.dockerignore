@@ -1,0 +1,18 @@
+# Keep the build context small; never bake local config or secrets into the
+# image. The runtime config is mounted at /etc/secretscan/config.yaml.
+.git
+.gitignore
+.dockerignore
+Dockerfile
+config.yaml
+config.yaml.example
+README.md
+requirements-dev.txt
+tests/
+clients/
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.secretscan/
