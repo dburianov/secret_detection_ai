@@ -5,6 +5,8 @@ __pycache__/
 # Built client binaries (build instructions in clients/README.md)
 /secret-scan
 clients/golang/secret-scan
+clients/golang/secret-scan-client
 clients/rust/target/
 build/
 *.pyc
+gl-secret-detection-report.json

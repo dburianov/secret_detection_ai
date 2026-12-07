@@ -31,6 +31,7 @@ import time
 import urllib.error
 import urllib.request
 import uuid
+from urllib.parse import urlsplit
 
 __version__ = "0.0.1"
 
@@ -59,6 +60,9 @@ class ClientError(RuntimeError):
 
 
 def _request(url, token, method="GET", data=None, content_type=None, timeout=60):
+    scheme = urlsplit(url).scheme.lower()
+    if scheme not in ("http", "https"):
+        raise ClientError(f"unsupported URL scheme {scheme!r} (only http/https): {url}")
     headers = {
         "Authorization": f"Bearer {token}",
         "User-Agent": "secret-scan-client/1.0",
@@ -67,7 +71,10 @@ def _request(url, token, method="GET", data=None, content_type=None, timeout=60)
         headers["Content-Type"] = content_type
     req = urllib.request.Request(url, data=data, headers=headers, method=method)
     try:
-        with urllib.request.urlopen(req, timeout=timeout) as resp:
+        # Scheme is allowlisted to http/https above, so urllib can never be
+        # pointed at file:// or other local-scheme URLs; suppression is scoped
+        # to this single audit-rule false positive.
+        with urllib.request.urlopen(req, timeout=timeout) as resp:  # nosemgrep: python.lang.security.audit.dynamic-urllib-use-detected.dynamic-urllib-use-detected
             return resp.status, resp.read()
     except urllib.error.HTTPError as exc:
         body = exc.read().decode("utf-8", errors="replace")

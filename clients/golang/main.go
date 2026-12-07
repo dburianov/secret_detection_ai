@@ -298,11 +298,8 @@ func pushRepo(client *http.Client, base, token, callbackURL, callbackSecret stri
 	if callbackSecret != "" {
 		payload["callback_secret"] = callbackSecret
 	}
-	if opts := optionsJSON(excludes, extraPrompt); opts != "" {
-		var parsed interface{}
-		if err := json.Unmarshal([]byte(opts), &parsed); err == nil {
-			payload["options"] = parsed
-		}
+	if opts := optionsJSON(excludes, extraPrompt); opts != "" && json.Valid([]byte(opts)) {
+		payload["options"] = json.RawMessage(opts)
 	}
 	body, err := json.Marshal(payload)
 	if err != nil {
